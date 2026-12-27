@@ -5,6 +5,24 @@ import { Phone, Icon } from './Product'
 import { LiCoWheel } from './LiCoWheel'
 
 type TextProps = { t: Strings }
+const planningOrbit: ReadonlyArray<[
+  emoji: string,
+  angle: number,
+  scale: number,
+  placement?: { offsetX?: number; rotation?: number },
+]> = [
+  ['🍤', -114, 0.6],
+  ['🥦', -80, 1.55],
+  ['🍏', -39, 0.98, { rotation: -16 }],
+  ['😋', 7, 1.35, { rotation: 14 }],
+  ['🥑', 51, 1.18],
+  ['🧀', 123, 0.86, { offsetX: -6 }],
+]
+const ruleArt = [
+  '/assets/lico-wheel/lico-cooking.png',
+  '/assets/lico-wheel/lico-thinking.png',
+  '/assets/lico-wheel/lico-celebration.png',
+]
 
 export function playVideo(player: HTMLVideoElement) {
   if (player.ended) player.currentTime = 0
@@ -156,8 +174,8 @@ function Chapter({ index, t }: TextProps & { index: number }) {
         {meta.id === 'fridge' && (
           <div className="fridge-receipts" aria-hidden="true">
             <img className="fridge-receipt--greenleaf" src="/assets/fridge-receipt-greenleaf.png" alt="" />
-            <img className="fridge-receipt--nile" src="/assets/fridge-receipt-nile.png" alt="" loading="lazy" />
-            <img className="fridge-receipt--freshmart" src="/assets/fridge-receipt-freshmart.png" alt="" loading="lazy" />
+            <img className="fridge-receipt--nile" src="/assets/fridge-receipt-nile.png" alt="" />
+            <img className="fridge-receipt--freshmart" src="/assets/fridge-receipt-freshmart.png" alt="" />
           </div>
         )}
         <div className="chapter-text" data-reveal>
@@ -186,6 +204,21 @@ function Chapter({ index, t }: TextProps & { index: number }) {
         ) : (
           <figure ref={scene} className="scene">
             <div className={showShoppingLayout ? "demonstration shopping-phones" : "demonstration"}>
+              {meta.id === 'planning' && (
+                <div className="planning-orbit" aria-hidden="true">
+                  {planningOrbit.map(([emoji, angle, scale, placement]) => {
+                    const radians = angle * Math.PI / 180
+                    return (
+                      <span key={emoji} style={{
+                        left: `${50 + 50 * Math.sin(radians) + (placement?.offsetX ?? 0)}%`,
+                        top: `${50 - 50 * Math.cos(radians)}%`,
+                        fontSize: `${scale}em`,
+                        rotate: placement?.rotation ? `${placement.rotation}deg` : undefined,
+                      }}>{emoji}</span>
+                    )
+                  })}
+                </div>
+              )}
               {!showShoppingLayout && (
                 <div className="chapter-art" aria-hidden="true">
                   <svg viewBox="0 0 650 470">
@@ -284,12 +317,15 @@ export function Companion({ t, lang }: TextProps & { lang: 'en' | 'zh' }) {
       </div>
       <section className="rules" aria-labelledby="lico-rules-title">
         <h3 id="lico-rules-title">{t.rulesTitle}</h3>
-        {t.rules.map(([title, body], i) => (
-          <div key={i} data-reveal className="rule">
-            <h4>{title}</h4>
-            <p>{body}</p>
-          </div>
-        ))}
+        <ul className="rule-cards" role="list">
+          {t.rules.map(([title, body], i) => (
+            <li key={i} data-reveal className="rule">
+              <h4>{title}</h4>
+              <p>{body}</p>
+              <img src={ruleArt[i]} alt="" loading="lazy" />
+            </li>
+          ))}
+        </ul>
       </section>
     </section>
   )
@@ -356,7 +392,7 @@ export function Closing({ t }: TextProps) {
         </a>
         <div>
           <h3>{t.sections[4]} · AMC HKUST</h3>
-          <p>Xiheng Chen, Huiling Zhu, Lanxin Mu</p>
+          <p>Huiling Zhu, Lanxin Mu, Xiheng Chen</p>
           <p>{t.credits}</p>
           {contact && (
             <p>

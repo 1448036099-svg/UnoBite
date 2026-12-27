@@ -10,6 +10,31 @@ export function useStage() {
     const header = document.querySelector('header')!
     const mq = gsap.matchMedia()
     mq.add('(prefers-reduced-motion: no-preference)', () => {
+      const orbit = document.querySelector<HTMLElement>('.planning-orbit')!
+      const planningScene = orbit.closest<HTMLElement>('.scene')!
+      const planning = document.getElementById('planning')!
+      const orbitAnchor = () => `top+=${planningScene.offsetTop + orbit.offsetTop}`
+      gsap.fromTo(planning, { '--planning-art-enter': 0 }, {
+        '--planning-art-enter': 1,
+        ease: 'power2.out',
+        scrollTrigger: {
+          trigger: planning,
+          start: () => `${orbitAnchor()} 92%`,
+          end: () => `${orbitAnchor()} 48%`,
+          scrub: 0.35,
+        },
+      })
+      gsap.fromTo(planning, { '--planning-art-exit': 0 }, {
+        '--planning-art-exit': 1,
+        ease: 'power1.in',
+        scrollTrigger: {
+          trigger: '#fridge',
+          start: 'top 88%',
+          end: 'top 50%',
+          scrub: 0.35,
+        },
+      })
+
       const phones = document.querySelector<HTMLElement>('.shopping-phones')!
       const scene = phones.closest<HTMLElement>('.scene')!
       const sceneTop = () => scene.offsetTop + phones.offsetTop
@@ -111,6 +136,9 @@ export function useStage() {
     })
     const filmTrack = document.querySelector<HTMLElement>('.film-track')!
     const filmFrame = filmTrack.firstElementChild as HTMLElement
+    const fridge = document.getElementById('fridge')!
+    const receiptLayer = fridge.querySelector<HTMLElement>('.fridge-receipts')!
+    const receipts = Array.from(receiptLayer.querySelectorAll('img'))
     const links = Array.from(header.querySelectorAll<HTMLAnchorElement>('nav a'))
     const parts = links.map((a) => document.getElementById(a.hash.slice(1))!)
     let request = 0
@@ -122,6 +150,11 @@ export function useStage() {
       const hiddenDistance = Math.max(0, navHeight - distanceFromPin)
       header.style.setProperty('--film-nav-offset', `${-hiddenDistance}px`)
       document.documentElement.classList.toggle('film-pinned', hiddenDistance >= navHeight)
+      const navBottom = navHeight - hiddenDistance
+      header.toggleAttribute('data-over-receipt', receipts.some((receipt) => {
+        const { top, right, bottom, left } = receipt.getBoundingClientRect()
+        return top < navBottom && bottom > navBottom && right > 0 && left < window.innerWidth
+      }))
       let current = -1
       const edge = innerHeight * 0.38
       parts.forEach((p, i) => {
@@ -137,6 +170,35 @@ export function useStage() {
     function schedule() {
       if (!request) request = requestAnimationFrame(update)
     }
+    mq.add('(prefers-reduced-motion: no-preference)', () => {
+      const narrow = window.matchMedia('(max-width: 760px)')
+      receipts.forEach((receipt) => {
+        // On narrow screens, each receipt enters as its part of the scene approaches.
+        const entryAnchor = () => `top+=${narrow.matches ? receipt.offsetTop : 0}`
+        gsap.fromTo(receipt, { '--receipt-enter': 1 }, {
+          '--receipt-enter': 0,
+          ease: 'power2.out',
+          onUpdate: schedule,
+          scrollTrigger: {
+            trigger: fridge,
+            start: () => `${entryAnchor()} 88%`,
+            end: () => `${entryAnchor()} ${narrow.matches ? '35%' : '18%'}`,
+            scrub: 0.35,
+          },
+        })
+      })
+      gsap.fromTo(receiptLayer, { '--receipt-exit': 0 }, {
+        '--receipt-exit': 1,
+        ease: 'power1.in',
+        onUpdate: schedule,
+        scrollTrigger: {
+          trigger: '#shopping',
+          start: () => narrow.matches ? 'top 42%' : 'top 85%',
+          end: () => narrow.matches ? 'top 8%' : 'top 25%',
+          scrub: 0.35,
+        },
+      })
+    })
     window.addEventListener('scroll', schedule, { passive: true })
     const observer = new ResizeObserver(() => {
       ScrollTrigger.refresh()
@@ -145,12 +207,14 @@ export function useStage() {
     observer.observe(filmTrack)
     observer.observe(rail)
     observer.observe(document.body)
+    receipts.forEach((receipt) => observer.observe(receipt))
     update()
     return () => {
       window.removeEventListener('scroll', schedule)
       cancelAnimationFrame(request)
       observer.disconnect()
       header.style.removeProperty('--film-nav-offset')
+      header.removeAttribute('data-over-receipt')
       document.documentElement.classList.remove('film-pinned')
       mq.revert()
     }

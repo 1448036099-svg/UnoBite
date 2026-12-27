@@ -121,6 +121,10 @@ header::after {
   /* Crop the viewport-sized image to the navigation bar. */
   clip-path: inset(0 0 calc(100% - var(--header)) 0);
 }
+header[data-over-receipt]:not(.expanded)::before,
+header[data-over-receipt]:not(.expanded)::after {
+  mask-image: linear-gradient(to bottom, #000 calc(var(--header) - 24px), transparent var(--header));
+}
 .bar {
   height: var(--header);
   width: var(--measure);
