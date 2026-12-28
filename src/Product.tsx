@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { asset, characters, type Strings } from './content'
+import { asset, characters, publicFile, type Strings } from './content'
 
 export function Icon({
   name,
@@ -75,7 +75,7 @@ function StatusBar() {
   )
 }
 
-const homeScreen = '/assets/home.png'
+const homeScreen = publicFile('assets/home.png')
 
 function HomeScreen({ label }: { label: string }) {
   return (

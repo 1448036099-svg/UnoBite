@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { gsap } from 'gsap'
+import { asset, publicFile } from './content'
 
 const images = ['default', 'thinking', 'cooking', 'celebration', 'sleep'].map(
-  name => '/assets/lico-wheel/lico-' + name + '.png',
+  name => publicFile(`assets/lico-wheel/lico-${name}.png`),
 )
-const plate = '/assets/lico-wheel/ceramic-plate.png'
+const plate = publicFile('assets/lico-wheel/ceramic-plate.png')
 const count = images.length
 const plateSlots = [-1, 0, 1, 2]
 
@@ -157,7 +158,7 @@ export function LiCoWheel({ lang }: { lang: keyof typeof copy }) {
           }}
         >
           <p id="lico-wheel-hint" className="lico-wheel-hint">
-            <img src="/assets/tomato.webp" alt="" draggable={false} />
+            <img src={asset('tomato')} alt="" draggable={false} />
             {lang === 'zh' ? '上下拖动或点选餐盘' : 'Drag up or down, or select a plate'}
           </p>
           {plateSlots.map(offset => {

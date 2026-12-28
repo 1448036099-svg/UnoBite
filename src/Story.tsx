@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { asset, film, chapters, contact, type Strings } from './content'
+import { asset, film, chapters, contact, publicFile, type Strings } from './content'
 import { Phone, Icon } from './Product'
 import { LiCoWheel } from './LiCoWheel'
 
@@ -19,10 +19,10 @@ const planningOrbit: ReadonlyArray<[
   ['🧀', 123, 0.86, { offsetX: -6 }],
 ]
 const ruleArt = [
-  '/assets/lico-wheel/lico-cooking.png',
-  '/assets/lico-wheel/lico-thinking.png',
-  '/assets/lico-wheel/lico-celebration.png',
-]
+  'assets/lico-wheel/lico-cooking.png',
+  'assets/lico-wheel/lico-thinking.png',
+  'assets/lico-wheel/lico-celebration.png',
+].map(publicFile)
 
 export function playVideo(player: HTMLVideoElement) {
   if (player.ended) player.currentTime = 0
@@ -173,9 +173,9 @@ function Chapter({ index, t }: TextProps & { index: number }) {
       <div className="chapter-inner">
         {meta.id === 'fridge' && (
           <div className="fridge-receipts" aria-hidden="true">
-            <img className="fridge-receipt--greenleaf" src="/assets/fridge-receipt-greenleaf.png" alt="" />
-            <img className="fridge-receipt--nile" src="/assets/fridge-receipt-nile.png" alt="" />
-            <img className="fridge-receipt--freshmart" src="/assets/fridge-receipt-freshmart.png" alt="" />
+            <img className="fridge-receipt--greenleaf" src={publicFile('assets/fridge-receipt-greenleaf.png')} alt="" />
+            <img className="fridge-receipt--nile" src={publicFile('assets/fridge-receipt-nile.png')} alt="" />
+            <img className="fridge-receipt--freshmart" src={publicFile('assets/fridge-receipt-freshmart.png')} alt="" />
           </div>
         )}
         <div className="chapter-text" data-reveal>

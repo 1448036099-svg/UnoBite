@@ -1,7 +1,9 @@
-export const asset = (name: string) => '/assets/' + name + '.webp'
+const publicBase = location.protocol === 'file:' ? './public/' : import.meta.env.BASE_URL
+export const publicFile = (path: string) => publicBase + path
+export const asset = (name: string) => publicFile(`assets/${name}.webp`)
 export const film = {
-  src: '/media/unobite.mp4',
-  poster: '/assets/film-cover.jpg',
+  src: publicFile('media/unobite.mp4'),
+  poster: publicFile('assets/film-cover.jpg'),
   duration: '01:04',
 }
 export const food = ['tomato', 'rice', 'leaf', 'garlic']
